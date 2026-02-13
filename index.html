@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Revolution - Melted World</title>
+    <!-- Importing fancy fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nosifer&family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Link to external CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blur-layer" id="bg-layer"></div>
+
+    <div class="logo">
+        melted<br>world
+    </div>
+
+    <div class="cart-icon" onclick="toggleCart()">
+        🛒 Cart <span class="cart-count" id="cart-count">0</span>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="close-cart" onclick="toggleCart()">✕ Close</div>
+
+        <!-- View 1: Cart Items -->
+        <div id="cart-view">
+            <h2 class="cart-title">Your Order</h2>
+            <div class="cart-items" id="cart-items">
+                <!-- Items added via JavaScript will appear here -->
+            </div>
+            <div class="cart-total">
+                <h3>Total: <span id="cart-total-price">$0.00</span></h3>
+                <button class="checkout-btn" onclick="showCheckoutForm()">Checkout</button>
+            </div>
+        </div>
+
+        <!-- View 2: Checkout Form -->
+        <div id="checkout-view" style="display: none;">
+            <div class="back-link" onclick="showCartView()">← Back to Cart</div>
+            <h2 class="cart-title">Details</h2>
+            <form id="checkout-form" onsubmit="handleOrderNow(event)">
+                <div class="form-group">
+                    <label>First Name*</label>
+                    <input type="text" id="fname" required placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Surname*</label>
+                    <input type="text" id="sname" required placeholder="Enter your surname">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" value="Yavatmal" readonly>
+                    <p class="disclaimer">⚠️ Outside Yavatmal delivery is not applicable.</p>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number*</label>
+                    <input type="tel" id="phone" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit number">
+                </div>
+                <div class="form-group">
+                    <label>Alternate Phone Number</label>
+                    <input type="tel" id="alt-phone" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number">
+                </div>
+                <div class="form-group">
+                    <label>Custom Message</label>
+                    <textarea id="message" rows="2" placeholder="Any instructions?"></textarea>
+                </div>
+                <button type="submit" class="primary-btn">Order Now</button>
+            </form>
+        </div>
+
+        <!-- View 3: Payment Selection -->
+        <div id="payment-view" style="display: none; text-align: center;">
+            <div class="back-link" onclick="showCheckoutForm()">← Back to Details</div>
+            <h2 class="cart-title">Payment</h2>
+            <p style="font-size: 14px; margin-bottom: 20px;">Scan QR to pay online or choose COD</p>
+
+            <div class="qr-container">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8605780069@okbizaxis%26pn=MeltedWorld%26am=0" alt="Payment QR" id="payment-qr">
+                <p style="font-size: 11px; margin-top: 10px; opacity: 0.7;">UPI: 8605780069@okbizaxis</p>
+            </div>
+
+            <button class="primary-btn" style="background: #555; margin-bottom: 10px;" onclick="showUTRView()">I've Paid Online</button>
+            <button class="cod-btn" onclick="sendToWhatsApp('Cash on Delivery')">Cash on Delivery</button>
+        </div>
+
+        <!-- View 4: UTR Input -->
+        <div id="utr-view" style="display: none;">
+            <div class="back-link" onclick="showPaymentView()">← Back to Payment</div>
+            <h2 class="cart-title">Verify Payment</h2>
+            <div class="instructions">
+                <p>1. Open your UPI app and complete the payment.</p>
+                <p>2. Find the 11 or 12 digit UTR/Transaction ID in the payment details.</p>
+                <p>3. Enter it below to confirm your order.</p>
+            </div>
+            <form onsubmit="handleUTRSubmit(event)">
+                <div class="form-group">
+                    <label>UTR Number (11 Digits)*</label>
+                    <input type="text" id="utr-number" pattern="[0-9]{11}" maxlength="11" required placeholder="Enter 11 digit UTR">
+                </div>
+                <button type="submit" class="whatsapp-btn">Confirm & Order</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-wrapper" id="main-wrapper">
+        <div class="section-container">
+            <!-- Hero Section -->
+            <section class="hero" id="hero-section">
+                <div class="vaibhav-container">
+                    <div class="vaibhav-circle-bg">
+                        <img src="vaibhavv.png" alt="Vaibhav" class="vaibhav-img">
+                    </div>
+                </div>
+
+                <div class="white-strip" id="hero-strip">
+                    <div class="pizza-wrapper">
+                        <img src="https://img.freepik.com/free-photo/crispy-mixed-pizza-with-olives-sausage_23-2148262540.jpg" class="pizza-hero" alt="pizza 1">
+                        <img src="https://img.freepik.com/premium-photo/pepperoni-pizza-cheese-pizza-food-pizza-pizza-pepperoni-mozzarella-mozzarella-cheese-cheese_37586805.jpg" class="pizza-hero" alt="pizza 2">
+                        <img src="https://img.freepik.com/free-photo/top-view-pizza-with-chopped-vegetables-mushrooms-sausages_23-2148524321.jpg" class="pizza-hero" alt="pizza 3">
+                        <img src="https://img.freepik.com/free-photo/chicken-pizza-with-bell-pepper-olives_23-2148262528.jpg" class="pizza-hero" alt="pizza 4">
+                        <img src="https://img.freepik.com/free-photo/top-view-pizza-with-chopped-vegetables-mushrooms-sausages-sliced_23-2148524325.jpg" class="pizza-hero" alt="pizza 5">
+                        <img src="https://img.freepik.com/free-photo/crispy-salami-pizza-with-cheese-tomatoes-sausage-pepper_23-2148262534.jpg" class="pizza-hero" alt="pizza 6">
+                        <img src="https://img.freepik.com/premium-photo/pizza-with-chicken-peppers-black-olives_235790-347.jpg" class="pizza-hero" alt="pizza 7">
+                        <img src="https://img.freepik.com/free-photo/mixed-ingredient-pizza-with-cheese-tomatoes_23-2148262522.jpg" class="pizza-hero" alt="pizza 8">
+                    </div>
+                </div>
+                <button class="order-btn" id="hero-btn" onclick="showProducts()">Order Now</button>
+                <div class="scroll-hint">Click Order Now to see pizzas</div>
+            </section>
+
+            <!-- Products Catalogue -->
+            <section class="products-section" id="catalogue">
+                <button class="back-btn" onclick="showHero()">↑ Back to Top</button>
+                <h2 class="section-title">The Collection</h2>
+                <div class="products-grid">
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/free-photo/crispy-mixed-pizza-with-olives-sausage_23-2148262540.jpg" alt="Melted Classic">
+                        <h3>Melted Classic</h3>
+                        <p>Crispy mixed pizza with olives and sausage.</p>
+                        <span class="product-price">$12.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Melted Classic', 12.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/premium-photo/pepperoni-pizza-cheese-pizza-food-pizza-pizza-pepperoni-mozzarella-mozzarella-cheese-cheese_37586805.jpg" alt="Crimson Pepperoni">
+                        <h3>Crimson Pepperoni</h3>
+                        <p>Mozzarella cheese and spicy pepperoni slices.</p>
+                        <span class="product-price">$14.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Crimson Pepperoni', 14.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/free-photo/top-view-pizza-with-chopped-vegetables-mushrooms-sausages_23-2148524321.jpg" alt="Gothic Garden">
+                        <h3>Gothic Garden</h3>
+                        <p>Chopped vegetables, mushrooms, and sausages.</p>
+                        <span class="product-price">$13.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Gothic Garden', 13.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/free-photo/chicken-pizza-with-bell-pepper-olives_23-2148262528.jpg" alt="The Carnivore">
+                        <h3>The Carnivore</h3>
+                        <p>Tender chicken with bell peppers and olives.</p>
+                        <span class="product-price">$16.99</span>
+                        <button class="add-to-cart" onclick="addToCart('The Carnivore', 16.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/free-photo/top-view-pizza-with-chopped-vegetables-mushrooms-sausages-sliced_23-2148524325.jpg" alt="Smoky Inferno">
+                        <h3>Smoky Inferno</h3>
+                        <p>Freshly sliced vegetables and savory mushrooms.</p>
+                        <span class="product-price">$15.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Smoky Inferno', 15.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/free-photo/crispy-salami-pizza-with-cheese-tomatoes-sausage-pepper_23-2148262534.jpg" alt="Truffle Void">
+                        <h3>Truffle Void</h3>
+                        <p>Crispy salami with melted cheese and peppers.</p>
+                        <span class="product-price">$18.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Truffle Void', 18.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/premium-photo/pizza-with-chicken-peppers-black-olives_235790-347.jpg" alt="Forest Pesto">
+                        <h3>Forest Pesto</h3>
+                        <p>Grilled chicken, peppers, and black olives.</p>
+                        <span class="product-price">$14.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Forest Pesto', 14.99)">Add to Cart</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="https://img.freepik.com/free-photo/mixed-ingredient-pizza-with-cheese-tomatoes_23-2148262522.jpg" alt="Ocean Abyss">
+                        <h3>Ocean Abyss</h3>
+                        <p>Mixed ingredients with tomatoes and double cheese.</p>
+                        <span class="product-price">$19.99</span>
+                        <button class="add-to-cart" onclick="addToCart('Ocean Abyss', 19.99)">Add to Cart</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        const bgLayer = document.getElementById('bg-layer');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartItemsList = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartTotalPrice = document.getElementById('cart-total-price');
+        const mainWrapper = document.getElementById('main-wrapper');
+
+        // Views
+        const cartView = document.getElementById('cart-view');
+        const checkoutView = document.getElementById('checkout-view');
+        const paymentView = document.getElementById('payment-view');
+        const utrView = document.getElementById('utr-view');
+
+        let cart = [];
+        let mouseX = 50;
+        let mouseY = 50;
+
+        function updateGradient() {
+            bgLayer.style.background = `radial-gradient(circle at ${mouseX}% ${mouseY}%, var(--primary-red) 0%, black 80%)`;
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 100;
+            mouseY = (e.clientY / window.innerHeight) * 100;
+            updateGradient();
+        });
+
+        function showProducts() { mainWrapper.classList.add('view-products'); }
+        function showHero() { mainWrapper.classList.remove('view-products'); }
+
+        function toggleCart() {
+            cartDrawer.classList.toggle('open');
+            if (!cartDrawer.classList.contains('open')) {
+                hideAllViews();
+                cartView.style.display = 'block';
+            }
+        }
+
+        function hideAllViews() {
+            cartView.style.display = 'none';
+            checkoutView.style.display = 'none';
+            paymentView.style.display = 'none';
+            utrView.style.display = 'none';
+        }
+
+        function showCartView() { hideAllViews(); cartView.style.display = 'block'; }
+        function showCheckoutForm() {
+            if (cart.length === 0) { alert("Cart is empty!"); return; }
+            hideAllViews();
+            checkoutView.style.display = 'block';
+        }
+        function showPaymentView() { hideAllViews(); paymentView.style.display = 'block'; }
+        function showUTRView() { hideAllViews(); utrView.style.display = 'block'; }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCart();
+            if (!cartDrawer.classList.contains('open')) toggleCart();
+        }
+
+        function updateCart() {
+            cartCount.innerText = cart.length;
+            cartItemsList.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>$${item.price.toFixed(2)}</p>
+                    </div>
+                    <span class="remove-item" onclick="removeFromCart(${index})">✕</span>
+                `;
+                cartItemsList.appendChild(div);
+            });
+            cartTotalPrice.innerText = `$${total.toFixed(2)}`;
+
+            // Update QR code amount
+            const qrImg = document.getElementById('payment-qr');
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8605780069@okbizaxis%26pn=MeltedWorld%26am=${total.toFixed(2)}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function handleOrderNow(event) {
+            event.preventDefault();
+            showPaymentView();
+        }
+
+        function handleUTRSubmit(event) {
+            event.preventDefault();
+            const utr = document.getElementById('utr-number').value;
+            sendToWhatsApp(`Online Payment (UTR: ${utr})`);
+        }
+
+        function sendToWhatsApp(paymentMethod) {
+            const fname = document.getElementById('fname').value;
+            const sname = document.getElementById('sname').value;
+            const loc = document.getElementById('location').value;
+            const phone = document.getElementById('phone').value;
+            const altPhone = document.getElementById('alt-phone').value;
+            const msg = document.getElementById('message').value;
+
+            let text = "🍕 *NEW ORDER - MELTED WORLD* 🍕\n\n";
+            text += `*Customer:* ${fname} ${sname}\n`;
+            text += `*Phone:* ${phone}\n`;
+            if(altPhone) text += `*Alt Phone:* ${altPhone}\n`;
+            text += `*Location:* ${loc}\n`;
+            text += `*Payment:* ${paymentMethod}\n\n`;
+
+            text += "*Items:*\n";
+            let total = 0;
+            cart.forEach(item => {
+                text += `- ${item.name} ($${item.price.toFixed(2)})\n`;
+                total += item.price;
+            });
+
+            text += `\n*Total Amount:* $${total.toFixed(2)}\n`;
+            if(msg) text += `*Note:* ${msg}\n`;
+
+            // Adding message at the very end
+            text += "\n*Please share screenshot if you have paid to confirm*";
+
+            const whatsappNumber = "+918605780069";
+            window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        updateGradient();
+    </script>
+</body>
+</html>
